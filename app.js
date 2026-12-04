@@ -72,14 +72,34 @@ app.use(Queries);
 
 // store.sync();
 
-const credentials = {
-    key: fs.readFileSync("/home/insight/ssl/keys/96bf4_9c751_fbca2bcffecae297377260f177c8e681.key"),
-    cert: fs.readFileSync("/home/insight/ssl/certs/api_insight_cmtprooptiki_gr_96bf4_9c751_1756894744_f653f2a0c44a4b224669ffdba7b70b2e.crt"),
+/* ── HTTPS server ─────────────────────────────────────────── */
+// Certificate paths and port live in the server's .env, not in git.
+const { SSL_KEY_PATH, SSL_CERT_PATH, APP_PORT } = process.env;
+if (!SSL_KEY_PATH || !SSL_CERT_PATH || !APP_PORT) {
+    console.error('Missing SSL_KEY_PATH, SSL_CERT_PATH or APP_PORT in .env');
+    process.exit(1);
+}
 
-};
+// Both paths may point to the same file (e.g. cPanel's /var/cpanel/ssl/apache_tls/<domain>/combined,
+// which holds key + certificate + intermediate chain).
+const readCredentials = () => ({
+    key:  fs.readFileSync(SSL_KEY_PATH),
+    cert: fs.readFileSync(SSL_CERT_PATH),
+});
 
-const httpsServer = https.createServer(credentials, app);
+const httpsServer = https.createServer(readCredentials(), app);
 
-httpsServer.listen(process.env.APP_PORT, () => {
+// Re-read the certificate every 12 hours so the server picks up a renewed one
+// without a restart. On failure, keep the current one.
+setInterval(() => {
+    try {
+        httpsServer.setSecureContext(readCredentials());
+        console.log('SSL certificate reloaded');
+    } catch (error) {
+        console.error('SSL certificate reload failed, keeping the current one:', error.message);
+    }
+}, 12 * 60 * 60 * 1000);
+
+httpsServer.listen(APP_PORT, () => {
     console.log("Server up and running over HTTPS....");
 });

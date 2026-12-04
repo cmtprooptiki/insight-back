@@ -351,71 +351,71 @@ export const getUserDaysoff = async (req, res) => {
   }
 };
 
-export const getUsersOverview = async (req, res) => {
-  const { startdate, enddate, filter } = req.query;
+// export const getUsersOverview = async (req, res) => {
+//   const { startdate, enddate, filter } = req.query;
 
-  if (!startdate || !enddate || !filter) {
-    return res.status(400).json({ error: 'Missing startdate, enddate or filter' });
-  }
+//   if (!startdate || !enddate || !filter) {
+//     return res.status(400).json({ error: 'Missing startdate, enddate or filter' });
+//   }
 
-  const filterMap = {
-    Active: 1,
-    Inactive: 0,
-    Total: 'All'
-  };
+//   const filterMap = {
+//     Active: 1,
+//     Inactive: 0,
+//     Total: 'All'
+//   };
 
-  const selectedFilterValue = filterMap[filter] ?? 'All';
+//   const selectedFilterValue = filterMap[filter] ?? 'All';
 
-  // const baseQuery = `
-  //   SELECT kimai2_projects.name, kimai2_users.alias, kimai2_users.enabled,
-  //          SUM(kimai2_timesheet.duration) as duration,
-  //          MIN(kimai2_timesheet.start_time) as startime,
-  //          MAX(kimai2_timesheet.start_time) as lasttime,
-  //          kimai2_projects.visible,
-  //          kimai2_user_preferences.name as rate,
-  //          kimai2_user_preferences.value
-  //   FROM kimai2_timesheet
-  //   INNER JOIN kimai2_users ON kimai2_users.id = kimai2_timesheet.user
-  //   INNER JOIN kimai2_projects ON kimai2_projects.id = kimai2_timesheet.project_id
-  //   INNER JOIN kimai2_user_preferences ON kimai2_users.id = kimai2_user_preferences.user_id
+//   // const baseQuery = `
+//   //   SELECT kimai2_projects.name, kimai2_users.alias, kimai2_users.enabled,
+//   //          SUM(kimai2_timesheet.duration) as duration,
+//   //          MIN(kimai2_timesheet.start_time) as startime,
+//   //          MAX(kimai2_timesheet.start_time) as lasttime,
+//   //          kimai2_projects.visible,
+//   //          kimai2_user_preferences.name as rate,
+//   //          kimai2_user_preferences.value
+//   //   FROM kimai2_timesheet
+//   //   INNER JOIN kimai2_users ON kimai2_users.id = kimai2_timesheet.user
+//   //   INNER JOIN kimai2_projects ON kimai2_projects.id = kimai2_timesheet.project_id
+//   //   INNER JOIN kimai2_user_preferences ON kimai2_users.id = kimai2_user_preferences.user_id
 
-  //   WHERE DATE(start_time) >= ? AND DATE(start_time) <= ?
-  //     AND kimai2_user_preferences.name = 'hourly_rate'
-  //     ${selectedFilterValue !== 'All' ? 'AND kimai2_projects.visible = ?' : ''}
-  //   GROUP BY kimai2_users.alias, kimai2_projects.name, kimai2_projects.visible,
-  //            kimai2_user_preferences.name, kimai2_user_preferences.value, kimai2_users.enabled
-  // `;
-  const baseQuery=`
-    SELECT kimai2_projects.name, kimai2_users.alias, kimai2_users.enabled,
-           SUM(kimai2_timesheet.duration) as duration,
-           MIN(kimai2_timesheet.start_time) as startime,
-           MAX(kimai2_timesheet.start_time) as lasttime,
-           kimai2_projects.visible,
-           kimai2_daysoff.hourly_rate as rate
-    FROM kimai2_timesheet
-    INNER JOIN kimai2_users ON kimai2_users.id = kimai2_timesheet.user
-    INNER JOIN kimai2_projects ON kimai2_projects.id = kimai2_timesheet.project_id
-    INNER JOIN kimai2_daysoff ON kimai2_daysoff.user_id=kimai2_users.id    
+//   //   WHERE DATE(start_time) >= ? AND DATE(start_time) <= ?
+//   //     AND kimai2_user_preferences.name = 'hourly_rate'
+//   //     ${selectedFilterValue !== 'All' ? 'AND kimai2_projects.visible = ?' : ''}
+//   //   GROUP BY kimai2_users.alias, kimai2_projects.name, kimai2_projects.visible,
+//   //            kimai2_user_preferences.name, kimai2_user_preferences.value, kimai2_users.enabled
+//   // `;
+//   const baseQuery=`
+//     SELECT kimai2_projects.name, kimai2_users.alias, kimai2_users.enabled,
+//            SUM(kimai2_timesheet.duration) as duration,
+//            MIN(kimai2_timesheet.start_time) as startime,
+//            MAX(kimai2_timesheet.start_time) as lasttime,
+//            kimai2_projects.visible,
+//            kimai2_daysoff.hourly_rate as rate
+//     FROM kimai2_timesheet
+//     INNER JOIN kimai2_users ON kimai2_users.id = kimai2_timesheet.user
+//     INNER JOIN kimai2_projects ON kimai2_projects.id = kimai2_timesheet.project_id
+//     INNER JOIN kimai2_daysoff ON kimai2_daysoff.user_id=kimai2_users.id    
 
-    WHERE DATE(start_time) >= ? AND DATE(start_time) <= ?
-    ${selectedFilterValue !== 'All' ? 'AND kimai2_projects.visible = ?' : ''}
-    GROUP BY kimai2_users.alias, kimai2_projects.name, kimai2_projects.visible,
-             kimai2_daysoff.hourly_rate, kimai2_users.enabled
-  `
+//     WHERE DATE(start_time) >= ? AND DATE(start_time) <= ?
+//     ${selectedFilterValue !== 'All' ? 'AND kimai2_projects.visible = ?' : ''}
+//     GROUP BY kimai2_users.alias, kimai2_projects.name, kimai2_projects.visible,
+//              kimai2_daysoff.hourly_rate, kimai2_users.enabled
+//   `
 
-  const params = [startdate, enddate];
-  if (selectedFilterValue !== 'All') {
-    params.push(selectedFilterValue);
-  }
+//   const params = [startdate, enddate];
+//   if (selectedFilterValue !== 'All') {
+//     params.push(selectedFilterValue);
+//   }
 
-  try {
-    const results = await runQuery(baseQuery, params);
-    res.status(200).json(results);
-  } catch (error) {
-    console.error('Error fetching users overview:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
-};
+//   try {
+//     const results = await runQuery(baseQuery, params);
+//     res.status(200).json(results);
+//   } catch (error) {
+//     console.error('Error fetching users overview:', error);
+//     res.status(500).json({ error: 'Internal Server Error' });
+//   }
+// };
 
 export const getUserProjectTimeLogs = async (req, res) => {
   const { alias, project } = req.query;
@@ -439,6 +439,75 @@ export const getUserProjectTimeLogs = async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
+
+
+
+//New getUseroverview
+
+export const getUsersOverview = async (req, res) => {
+  const { startdate, enddate, filter } = req.query;
+
+  if (!startdate || !enddate || !filter) {
+    return res.status(400).json({ error: 'Missing startdate, enddate or filter' });
+  }
+
+  const filterMap = {
+    Active: 1,
+    Inactive: 0,
+    Total: 'All'
+  };
+  const selectedFilterValue = filterMap[filter] ?? 'All';
+
+  const baseQuery = `
+    SELECT
+      p.name                         AS name,
+      u.alias                        AS alias,
+      u.enabled                      AS enabled,
+      SUM(t.duration)                AS duration,
+      MIN(t.start_time)              AS startime,
+      MAX(t.start_time)              AS lasttime,
+      p.visible                      AS visible,
+      -- time-aware total cost
+      SUM(
+        (t.duration / 3600) *
+        IFNULL((
+          SELECT r.hourly_rate
+          FROM kimai2_user_rates r
+          WHERE r.user_id = t.\`user\`
+            AND r.effective_from <= DATE(t.start_time)
+          ORDER BY r.effective_from DESC
+          LIMIT 1
+        ), 0)
+      )                               AS total_cost
+    FROM kimai2_timesheet t
+    INNER JOIN kimai2_users    u ON u.id = t.\`user\`
+    INNER JOIN kimai2_projects p ON p.id = t.project_id
+    WHERE DATE(t.start_time) >= ?
+      AND DATE(t.start_time) <= ?
+      ${selectedFilterValue !== 'All' ? 'AND p.visible = ?' : ''}
+    GROUP BY u.alias, p.name, p.visible, u.enabled
+    ORDER BY u.alias, p.name
+  `;
+
+  const params = [startdate, enddate];
+  if (selectedFilterValue !== 'All') params.push(selectedFilterValue);
+
+  try {
+    const results = await runQuery(baseQuery, params);
+    // Optionally normalize numeric fields
+    const normalized = results.map(r => ({
+      ...r,
+      duration: Number(r.duration) || 0,
+      total_cost: Number(r.total_cost) || 0
+    }));
+    res.status(200).json(normalized);
+  } catch (error) {
+    console.error('Error fetching users overview:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+};
+
+//
 
 export const getProjectsOverviewByDateAndStatus = async (req, res) => {
   const { startdate, enddate, filter } = req.query;
